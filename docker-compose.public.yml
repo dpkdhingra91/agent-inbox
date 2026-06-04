@@ -1,0 +1,19 @@
+# Public profile overlay — run with:
+#   docker compose -f docker-compose.yml -f docker-compose.public.yml up -d
+#
+# Adds: real inbound SMTP on port 25 (so external providers can deliver mail),
+# and loads secrets/sender config from .env. Put a TLS reverse proxy in front
+# of the gateway (127.0.0.1:8080) — see docs/SELF_HOST.md.
+#
+# Prereqs (docs/SELF_HOST.md): a domain with an MX record pointing here,
+# inbound TCP 25 open in your firewall, and AGENT_INBOX_API_KEY set in .env.
+services:
+  mailpit:
+    ports:
+      - "25:1025"   # public inbound SMTP (additive to the localhost bindings)
+
+  gateway:
+    env_file:
+      - .env        # AGENT_INBOX_API_KEY + AGENT_INBOX_SENDER + relay/Resend creds
+    environment:
+      AGENT_INBOX_MAILPIT_URL: http://mailpit:8025

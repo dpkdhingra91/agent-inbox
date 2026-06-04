@@ -1,0 +1,35 @@
+# Local profile (default): `docker compose up`.
+# Everything binds to 127.0.0.1 — nothing is reachable from the network.
+# The gateway's sender is wired to Mailpit's SMTP, so an agent can send a
+# message and then wait/read it back: a full round-trip with zero external setup.
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "5000"
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"      # catch-all: accept mail for any recipient
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    volumes:
+      - mailpit-data:/data
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP — local apps can deliver test mail here
+      - "127.0.0.1:8025:8025"   # Mailpit web UI — human debugging only
+
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    depends_on:
+      - mailpit
+    environment:
+      AGENT_INBOX_MAILPIT_URL: http://mailpit:8025
+      AGENT_INBOX_SENDER: smtp
+      AGENT_INBOX_SMTP_HOST: mailpit
+      AGENT_INBOX_SMTP_PORT: "1025"
+      # AGENT_INBOX_API_KEY left unset => open API (fine on localhost).
+    ports:
+      - "127.0.0.1:8080:8080"   # the REST surface agents talk to
+
+volumes:
+  mailpit-data:
