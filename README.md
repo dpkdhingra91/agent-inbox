@@ -82,3 +82,7 @@ scripts/        smoke.sh (live round-trip test)
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+---
+
+*Extracted from the production stack behind [AI Interview Agents](https://www.aiinterviewagents.com) — an AI voice interview platform.*
